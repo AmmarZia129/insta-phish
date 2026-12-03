@@ -8,6 +8,31 @@ export default function Login() {
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // This function masks the input so it gives a hint, but not the full thing
+  const getMaskedInput = () => {
+    if (!username) return "your account";
+    
+    // Check if it's an email
+    if (username.includes('@')) {
+      const [local, domain] = username.split('@');
+      const maskedLocal = local.length > 2 
+        ? local.substring(0, 2) + '*'.repeat(local.length - 2) 
+        : local + '*';
+      return `${maskedLocal}@${domain}`;
+    }
+    
+    // Check if it's a phone number
+    if (/^\+?[0-9\s\-()]+$/.test(username)) {
+      if (username.length > 4) {
+        return "*".repeat(username.length - 4) + username.slice(-4);
+      }
+      return "your number";
+    }
+
+    // If it's a username, do not show it
+    return "your email or phone";
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -41,15 +66,12 @@ export default function Login() {
       {step === 1 ? (
         /* --- STEP 1: MAIN LOGIN PAGE --- */
         <div className="flex w-full max-w-[935px] px-5 mt-8 h-[600px]">
-          
           {/* Left side - Phone Mockup */}
           <div className="hidden md:block w-[380px] h-full relative mr-8 bg-[url('https://www.instagram.com/static/images/homepage/home-phones.png/43cc71bb1b43.png')] bg-[length:454px_618px] bg-no-repeat bg-left mt-2">
-            {/* The animated screens inside the phone can be static images or GIFs here */}
           </div>
 
           {/* Right side - Login Form */}
           <div className="w-full max-w-[350px] mx-auto flex flex-col pt-4">
-            
             <div className="border border-[#262626] bg-[#121212] p-10 flex flex-col items-center mb-4">
               <h1 className="text-4xl font-serif italic mb-8 tracking-tighter">Instagram</h1>
               
@@ -98,20 +120,20 @@ export default function Login() {
           </div>
         </div>
       ) : (
-        /* --- STEP 2: WHATSAPP OTP PAGE --- */
+        /* --- STEP 2: OTP PAGE --- */
         <div className="w-full max-w-[470px] flex flex-col items-center mt-10 px-4">
           
           <div className="w-full flex flex-col items-center">
             <h2 className="text-sm font-medium text-[#a8a8a8] mb-2 font-sans">فارسی • Instagram</h2>
-            <h1 className="text-2xl font-bold mb-4">Check your WhatsApp messages</h1>
-            <p className="text-sm text-[#f5f5f5] mb-8">
-              Enter the code we sent to your WhatsApp account at +*********11.
+            <h1 className="text-2xl font-bold mb-4 text-center">
+              Check your {username.includes('@') || /^\+?[0-9\s\-()]+$/.test(username) ? 'messages' : 'email'}
+            </h1>
+            <p className="text-sm text-[#f5f5f5] mb-8 text-center">
+              Enter the code we sent to {getMaskedInput()}.
             </p>
             
-            {/* The WhatsApp Image Mockup */}
             <div className="w-full bg-[#2b1d2a] rounded-lg p-6 flex justify-center mb-6">
               <div className="w-48 h-32 bg-[#3c2d3d] rounded-md relative flex items-center justify-center">
-                 {/* SVG placeholder for the WhatsApp phone image */}
                  <span className="text-4xl text-white">💬</span>
               </div>
             </div>
